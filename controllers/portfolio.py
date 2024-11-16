@@ -1,0 +1,224 @@
+from fastapi import HTTPException
+from bson import ObjectId
+
+from configs.mongo import mongo_client
+from schemas.portfolio import Message_Schema, Project_Schema, Project_Create_Schema, Project_Update_Schema, Technology_Schema, Technology_Create_Schema, Technology_Update_Schema
+
+
+class PortfolioController:
+    def __init__(self):
+        self.mongo = mongo_client()
+
+    """
+    Controllers to read and delete messages
+    """
+
+    async def get_messages(self) -> list[Message_Schema]:
+        try:
+            messages_collection = self.mongo.get_collection("messages")
+            if not (messages := await messages_collection.find({}).to_list(length=None)):
+                raise HTTPException(status_code=404, detail="No messages found")
+            for message in messages:
+                message["_id"] = str(message["_id"])
+
+            return messages
+        except HTTPException as e:
+            raise e
+        except Exception as e:
+            raise HTTPException(
+                status_code=500,
+                detail=f"An error occurred while fetching messages: {e}",
+            ) from e
+
+    async def delete_messages(self, message_id: str) -> str:
+        try:
+            _id = ObjectId(message_id)
+            messages_collection = self.mongo.get_collection("messages")
+            await messages_collection.delete_one({"_id": _id})
+            return "Message deleted"
+        except HTTPException as e:
+            raise e
+        except Exception as e:
+            raise HTTPException(
+                status_code=500,
+                detail=f"An error occurred while deleting message: {e}",
+            ) from e
+
+    """
+    Controllers to perform CRUD operations on projects collection
+    """
+
+    async def get_projects(self) -> list[Project_Schema]:
+        try:
+            projects_collection = self.mongo.get_collection("projects")
+            if not (projects := await projects_collection.find({}).to_list(length=None)):
+                raise HTTPException(status_code=404, detail="No projects found")
+            for project in projects:
+                project["_id"] = str(project["_id"])
+                project["technologies"] = [str(i) for i in project["technologies"]]
+            return projects
+        except HTTPException as e:
+            raise e
+        except Exception as e:
+            raise HTTPException(
+                status_code=500,
+                detail=f"An error occurred while fetching projects: {e}",
+            ) from e
+
+    async def create_project(self, data: Project_Create_Schema) -> str:
+        try:
+            projects_collection = self.mongo.get_collection("projects")
+            github_proj = await projects_collection.find_one({"name": "My Github"})
+
+            new_proj = Project_Update_Schema(
+                id=str(github_proj["_id"]),
+                name=data.name,
+                description=data.description,
+                imageUrl=data.imageUrl,
+                projectUrl=data.projectUrl,
+                technologies=data.technologies,
+                featured=data.featured,
+                status=data.status,
+                githubUrl=data.githubUrl
+            )
+
+            insert_success = await self.update_project(new_proj)
+
+            if insert_success == "Project updated successfully":
+                del github_proj["_id"]
+                await projects_collection.insert_one(github_proj)
+                return "Project created successfully"
+            else:
+                raise HTTPException(status_code=500, detail="Failed to insert project")
+        except HTTPException as e:
+            raise e
+        except Exception as e:
+            raise HTTPException(
+                status_code=500,
+                detail=f"An error occurred while creating project: {e}",
+            ) from e
+
+    async def update_project(self, data: Project_Update_Schema) -> str:
+        try:
+            projects_collection = self.mongo.get_collection("projects")
+            project: Project_Schema = await projects_collection.find_one({"_id": ObjectId(data.id)})
+            if not project:
+                raise HTTPException(status_code=404, detail="Project not found")
+
+            data.technologies = [ObjectId(i) for i in data.technologies]
+            await projects_collection.update_one(
+                {"_id": ObjectId(data.id)},
+                {
+                    "$set": {
+                        "name": data.name or project['name'],
+                        "description": data.description or project['description'],
+                        "imageUrl": data.imageUrl or project['imageUrl'],
+                        "projectUrl": data.projectUrl or project['projectUrl'],
+                        "technologies": data.technologies or project['technologies'],
+                        "featured": data.featured or project['featured'],
+                        "status": data.status or project['status'],
+                        "githubUrl": data.githubUrl or project['githubUrl']
+                    }
+                }
+            )
+            return "Project updated successfully"
+        except HTTPException as e:
+            raise e
+        except Exception as e:
+            raise HTTPException(
+                status_code=500,
+                detail=f"An error occurred while updating project: {e}",
+            ) from e
+
+    async def delete_project(self, project_id: str):
+        try:
+            _id = ObjectId(project_id)
+            projects_collection = self.mongo.get_collection("projects")
+            await projects_collection.delete_one({"_id": _id})
+            return "Project deleted"
+        except HTTPException as e:
+            raise e
+        except Exception as e:
+            raise HTTPException(
+                status_code=500,
+                detail=f"An error occurred while deleting project: {e}",
+            ) from e
+
+    """
+    Controllers to perform CRUD operations on technologies collection
+    """
+
+    async def get_technologies(self) -> list[Technology_Schema]:
+        try:
+            technologies_collection = self.mongo.get_collection("technologies")
+            if not (technologies := await technologies_collection.find({}).to_list(length=None)):
+                raise HTTPException(status_code=404, detail="No technologies found")
+            for technology in technologies:
+                technology["_id"] = str(technology["_id"])
+            return technologies
+        except HTTPException as e:
+            raise e
+        except Exception as e:
+            raise HTTPException(
+                status_code=500,
+                detail=f"An error occurred while fetching technologies: {e}",
+            ) from e
+
+    async def create_technology(self, data: Technology_Create_Schema) -> str:
+        try:
+            technologies_collection = self.mongo.get_collection("technologies")
+            await technologies_collection.insert_one(data.model_dump())
+            return "Technology created successfully"
+        except HTTPException as e:
+            raise e
+        except Exception as e:
+            raise HTTPException(
+                status_code=500,
+                detail=f"An error occurred while creating technology: {e}",
+            ) from e
+
+    async def update_technology(self, data: Technology_Update_Schema) -> str:
+        try:
+            technologies_collection = self.mongo.get_collection("technologies")
+            technology: Technology_Schema = await technologies_collection.find_one({"_id": ObjectId(data.id)})
+            if not technology:
+                raise HTTPException(status_code=404, detail="Technology not found")
+            await technologies_collection.update_one(
+                {"_id": ObjectId(data.id)},
+                {
+                    "$set": {
+                        "name": data.name or technology['name'],
+                        "imageUrl": data.imageUrl or technology['imageUrl'],
+                        "category": data.category or technology['category']
+                    }
+                }
+            )
+            return "Technology updated successfully"
+        except HTTPException as e:
+            raise e
+        except Exception as e:
+            raise HTTPException(
+                status_code=500,
+                detail=f"An error occurred while updating technology: {e}",
+            ) from e
+
+    async def delete_technology(self, technology_id: str) -> str:
+        try:
+            tech_id = ObjectId(technology_id)
+            technologies_collection = self.mongo.get_collection("technologies")
+            projects_collection = self.mongo.get_collection("projects")
+
+            await technologies_collection.delete_one({"_id": tech_id})
+            await projects_collection.update_many(
+                {"technologies": tech_id},
+                {"$pull": {"technologies": tech_id}}
+            )
+
+            return "Technology deleted"
+        except HTTPException as e:
+            raise e
+        except Exception as e:
+            raise HTTPException(
+                status_code=500,
+                detail=f"An error occurred while deleting technology: {e}",
+            ) from e
