@@ -17,7 +17,7 @@ async def get_messages(isAuth = Depends(auth_user)):
     return await controller.get_messages()
 
 
-@router.delete("/messages/{message_id}", response_model=str, summary="Deletes a message")
+@router.delete("/message/{message_id}", response_model=str, summary="Deletes a message")
 async def delete_message(message_id: str, isAuth = Depends(auth_user)):
     return await controller.delete_messages(message_id)
 
@@ -32,12 +32,12 @@ async def get_projects(isAuth = Depends(auth_user)):
     return await controller.get_projects()
 
 
-@router.post("/create_project", response_model=str, summary="Creates a project")
+@router.post("/project/create", response_model=str, summary="Creates a project")
 async def create_project(data: Project_Create_Schema, isAuth = Depends(auth_user)):
     return await controller.create_project(data)
 
 
-@router.post("/update_project", response_model=str, summary="Updates a project")
+@router.post("/project/update", response_model=str, summary="Updates a project")
 async def update_project(data: Project_Update_Schema, isAuth = Depends(auth_user)):
     return await controller.update_project(data)
 
@@ -55,11 +55,11 @@ Routes to perform CRUD operations on projects collection
 async def get_technologies(isAuth = Depends(auth_user)):
     return await controller.get_technologies()
 
-@router.post("/create_technology", response_model=str, summary="Creates a technology")
+@router.post("/technology/create", response_model=str, summary="Creates a technology")
 async def create_technology(data: Technology_Create_Schema, isAuth = Depends(auth_user)):
     return await controller.create_technology(data)
 
-@router.post("/update_technology", response_model=str, summary="Updates a technology")
+@router.post("/technology/update", response_model=str, summary="Updates a technology")
 async def update_technology(data: Technology_Update_Schema, isAuth = Depends(auth_user)):
     return await controller.update_technology(data)
 
