@@ -100,6 +100,7 @@ class PortfolioController:
 
     async def update_project(self, data: Project_Update_Schema) -> str:
         try:
+            print(data)
             projects_collection = self.mongo.get_collection("projects")
             project: Project_Schema = await projects_collection.find_one({"_id": ObjectId(data.id)})
             if not project:
@@ -110,14 +111,14 @@ class PortfolioController:
                 {"_id": ObjectId(data.id)},
                 {
                     "$set": {
-                        "name": data.name or project['name'],
-                        "description": data.description or project['description'],
-                        "imageUrl": data.imageUrl or project['imageUrl'],
-                        "projectUrl": data.projectUrl or project['projectUrl'],
-                        "technologies": data.technologies or project['technologies'],
-                        "featured": data.featured or project['featured'],
-                        "status": data.status or project['status'],
-                        "githubUrl": data.githubUrl or project['githubUrl']
+                        "name": data.name if data.name is not None else project['name'],
+                        "description": data.description if data.description is not None else project['description'],
+                        "imageUrl": data.imageUrl if data.imageUrl is not None else project['imageUrl'],
+                        "projectUrl": data.projectUrl if data.projectUrl is not None else project['projectUrl'],
+                        "technologies": data.technologies if data.technologies is not None else project['technologies'],
+                        "featured": data.featured if data.featured is not None else project['featured'],
+                        "status": data.status if data.status is not None else project['status'],
+                        "githubUrl": data.githubUrl if data.githubUrl is not None else project['githubUrl']
                     }
                 }
             )
@@ -187,9 +188,9 @@ class PortfolioController:
                 {"_id": ObjectId(data.id)},
                 {
                     "$set": {
-                        "name": data.name or technology['name'],
-                        "imageUrl": data.imageUrl or technology['imageUrl'],
-                        "category": data.category or technology['category']
+                        "name": data.name if data.name is not None else technology['name'],
+                        "imageUrl": data.imageUrl if data.imageUrl is not None else technology['imageUrl'],
+                        "category": data.category if data.category is not None else technology['category']
                     }
                 }
             )
