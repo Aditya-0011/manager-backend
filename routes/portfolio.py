@@ -41,7 +41,7 @@ async def create_project(data: Project_Create_Schema, isAuth = Depends(auth_user
 async def update_project(data: Project_Update_Schema, isAuth = Depends(auth_user)):
     return await controller.update_project(data)
 
-@router.delete("/{project_id}", response_model=str, summary="Deletes a project")
+@router.delete("/project/{project_id}", response_model=str, summary="Deletes a project")
 async def delete_project(project_id: str, isAuth = Depends(auth_user)):
     return await controller.delete_project(project_id)
 
@@ -63,6 +63,6 @@ async def create_technology(data: Technology_Create_Schema, isAuth = Depends(aut
 async def update_technology(data: Technology_Update_Schema, isAuth = Depends(auth_user)):
     return await controller.update_technology(data)
 
-@router.delete("/{technology_id}", response_model=str, summary="Deletes a technology")
+@router.delete("/technology/{technology_id}", response_model=str, summary="Deletes a technology")
 async def delete_technology(technology_id: str, isAuth = Depends(auth_user)):
     return await controller.delete_technology(technology_id)
