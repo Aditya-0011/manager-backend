@@ -23,7 +23,7 @@ def create_access_token(subject: str, expires_delta: int = None) -> str:
     if expires_delta is not None:
         expires = datetime.now(timezone.utc) + timedelta(minutes=expires_delta)
     else:
-        expires = datetime.now(timezone.utc) + timedelta(minutes=10)
+        expires = datetime.now(timezone.utc) + timedelta(minutes=45)
 
     encode = {"expire": int(expires.timestamp()), "subject": subject}
 
