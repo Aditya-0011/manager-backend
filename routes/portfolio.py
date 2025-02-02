@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 
 from controllers.portfolio import PortfolioController
-from schemas.portfolio import Message_Schema, Project_Schema, Project_Create_Schema, Project_Update_Schema, Technology_Schema, Technology_Create_Schema, Technology_Update_Schema
+from schemas.portfolio import Message_Schema, Project_Schema, Project_Create_Schema, Project_Update_Schema, Technology_Schema, Technology_Create_Schema, Technology_Update_Schema, Experience_Create_Schema, Experience_Update_Schema, Experience_Schema
 from utils.auth import auth_user
 
 router = APIRouter()
@@ -66,3 +66,25 @@ async def update_technology(data: Technology_Update_Schema, isAuth = Depends(aut
 @router.delete("/technology/{technology_id}", response_model=str, summary="Deletes a technology")
 async def delete_technology(technology_id: str, isAuth = Depends(auth_user)):
     return await controller.delete_technology(technology_id)
+
+
+"""
+Routes to perform CRUD operations on experiences collection
+"""
+
+
+@router.get("/experiences", response_model=list[Experience_Schema], summary="Get all experiences")
+async def get_experiences(isAuth = Depends(auth_user)):
+    return await controller.get_experiences()
+
+@router.post("/experience/create", response_model=str, summary="Creates an experience")
+async def create_experience(data: Experience_Create_Schema, isAuth = Depends(auth_user)):
+    return await controller.create_experience(data)
+
+@router.post("/experience/update", response_model=str, summary="Updates an experience")
+async def update_experience(data: Experience_Update_Schema, isAuth = Depends(auth_user)):
+    return await controller.update_experience(data)
+
+@router.delete("/experiences/{experiences_id}", response_model=str, summary="Deletes an experience")
+async def delete_experience(technology_id: str, isAuth = Depends(auth_user)):
+    return await controller.delete_experience(technology_id)

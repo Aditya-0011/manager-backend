@@ -6,5 +6,6 @@ class Settings(BaseSettings):
     mongo_db: str
     pg_url: str
     jwt_secret: str
+    environment: str | None = "prod"
 
     model_config = SettingsConfigDict(env_file=".env")

@@ -2,7 +2,7 @@ from fastapi import HTTPException
 from bson import ObjectId
 
 from configs.mongo import mongo_client
-from schemas.portfolio import Message_Schema, Project_Schema, Project_Create_Schema, Project_Update_Schema, Technology_Schema, Technology_Create_Schema, Technology_Update_Schema
+from schemas.portfolio import Message_Schema, Project_Schema, Project_Create_Schema, Project_Update_Schema, Technology_Schema, Technology_Create_Schema, Technology_Update_Schema, Experience_Create_Schema, Experience_Schema, Experience_Update_Schema
 
 
 class PortfolioController:
@@ -100,7 +100,6 @@ class PortfolioController:
 
     async def update_project(self, data: Project_Update_Schema) -> str:
         try:
-            print(data)
             projects_collection = self.mongo.get_collection("projects")
             project: Project_Schema = await projects_collection.find_one({"_id": ObjectId(data.id)})
             if not project:
@@ -135,7 +134,14 @@ class PortfolioController:
         try:
             _id = ObjectId(project_id)
             projects_collection = self.mongo.get_collection("projects")
+            experience_collection = self.mongo.get_collection("experiences")
+            
             await projects_collection.delete_one({"_id": _id})
+
+            await experience_collection.update_many(
+                {"projects": _id},
+                {"$pull": {"projects": _id}}
+            )
             return "Project deleted"
         except HTTPException as e:
             raise e
@@ -208,9 +214,14 @@ class PortfolioController:
             tech_id = ObjectId(technology_id)
             technologies_collection = self.mongo.get_collection("technologies")
             projects_collection = self.mongo.get_collection("projects")
+            experience_collection = self.mongo.get_collection("experiences")
 
             await technologies_collection.delete_one({"_id": tech_id})
             await projects_collection.update_many(
+                {"technologies": tech_id},
+                {"$pull": {"technologies": tech_id}}
+            )
+            await experience_collection.update_many(
                 {"technologies": tech_id},
                 {"$pull": {"technologies": tech_id}}
             )
@@ -222,4 +233,86 @@ class PortfolioController:
             raise HTTPException(
                 status_code=500,
                 detail=f"An error occurred while deleting technology: {e}",
+            ) from e
+        
+    """
+    Controllers to perform CRUD operations on experiences_collection collection
+    """
+
+    async def get_experiences(self) -> list[Experience_Schema]:
+        try:
+            experience_collection = self.mongo.get_collection("experiences")
+            if not (experiences := await experience_collection.find({}).to_list(length=None)):
+                raise HTTPException(status_code=404, detail="No experience found")
+            
+            for experience in experiences:
+                experience["_id"] = str(experience["_id"])
+                experience["projects"] = [str(i) for i in experience["projects"]]
+                experience["technologies"] = [str(i) for i in experience["technologies"]]
+            
+            return experiences
+        except HTTPException as e:
+            raise e
+        except Exception as e:
+            raise HTTPException(
+                status_code=500,
+                detail=f"An error occurred while fetching experiences: {e}",
+            ) from e
+        
+    async def create_experience(self, data: Experience_Create_Schema) -> str:
+        try:
+            experiences_collection = self.mongo.get_collection("experiences")
+            await experiences_collection.insert_one(data.model_dump())
+            return "Experience created successfully"
+        except HTTPException as e:
+            raise e
+        except Exception as e:
+            raise HTTPException(
+                status_code=500,
+                detail=f"An error occurred while creating experience: {e}",
+            ) from e
+        
+    async def update_experience(self, data: Experience_Update_Schema) -> str:
+        try:
+            experiences_collection = self.mongo.get_collection("experiences")
+            experience: Experience_Schema = await experiences_collection.find_one({"_id": ObjectId(data.id)})
+            if not experience:
+                raise HTTPException(status_code=404, detail="Experience not found")
+            data.projects = [ObjectId(i) for i in data.projects]
+            data.technologies = [ObjectId(i) for i in data.technologies]
+            await experiences_collection.update_one(
+                {"_id": ObjectId(data.id)},
+                {
+                    "$set": {
+                        "position": data.position if data.position is not None else experience['position'],
+                        "company": data.company if data.company is not None else experience['company'],
+                        "start": data.start if data.start is not None else experience['start'],
+                        "end": data.end if data.end is not None else experience['end'],
+                        "projects": data.projects if data.projects is not None else experience['projects'],
+                        "technologies": data.technologies if data.technologies is not None else experience['technologies'],
+                    }
+                }
+            )
+            return "Experience updated successfully"
+        except HTTPException as e:
+            raise e
+        except Exception as e:
+            raise HTTPException(
+                status_code=500,
+                detail=f"An error occurred while updating experience: {e}",
+            ) from e
+
+    
+    async def delete_experience(self, experience_id: str):
+        try:
+            _id = ObjectId(experience_id)
+            experiences_collection = self.mongo.get_collection("experiences")
+            await experiences_collection.delete_one({"_id": _id})
+            return "Experience deleted"
+        except HTTPException as e:
+            raise e
+        except Exception as e:
+            raise HTTPException(
+                status_code=500,
+                detail=f"An error occurred while deleting experience: {e}",
             ) from e

@@ -63,3 +63,32 @@ class Technology_Update_Schema(BaseModel):
     name: str | None = None
     imageUrl: str | None = None
     category: str | None = None
+
+class Experience_Create_Schema(BaseModel):
+    position: str
+    company: str
+    start: str
+    end: str
+    projects: list[str] = []
+    technologies: list[str] = []
+
+class Experience_Update_Schema(BaseModel):
+    id: str
+    position: str | None = None
+    company: str | None = None
+    start: str | None = None
+    end: str | None = None
+    projects: list[str] = []
+    technologies: list[str] = []
+
+class Experience_Schema(BaseModel):
+    id: str = Field(alias="_id")
+    position: str
+    company: str
+    start: str
+    end: str
+    projects: list[str] = []
+    technologies: list[str] = []
+
+    class Config:
+        populate_by_name = True
