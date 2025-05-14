@@ -1,21 +1,17 @@
-from functools import lru_cache
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from configs.config import Settings
+from utils.settings import get_settings
 from routes.portfolio import router as portfolio_router
 from routes.auth import router as auth_router
 
-@lru_cache
-def get_settings():
-    return Settings()
 
 if get_settings().environment != "dev":
     app = FastAPI(
         openapi_url=None,
         docs_url=None,
         redoc_url=None,
-        )
+    )
 else:
     app = FastAPI(title=get_settings().app_name)
 

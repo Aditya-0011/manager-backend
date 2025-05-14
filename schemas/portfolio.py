@@ -1,6 +1,7 @@
 from pydantic import BaseModel, Field
 
-class Message_Schema(BaseModel):
+
+class MessageSchema(BaseModel):
     id: str = Field(alias="_id")
     name: str
     email: str
@@ -9,7 +10,8 @@ class Message_Schema(BaseModel):
     class Config:
         populate_by_name = True
 
-class Project_Schema(BaseModel):
+
+class ProjectSchema(BaseModel):
     id: str = Field(alias="_id")
     name: str
     description: str
@@ -23,7 +25,8 @@ class Project_Schema(BaseModel):
     class Config:
         populate_by_name = True
 
-class Project_Create_Schema(BaseModel):
+
+class ProjectCreateSchema(BaseModel):
     name: str
     description: str
     imageUrl: str
@@ -33,7 +36,8 @@ class Project_Create_Schema(BaseModel):
     status: str
     githubUrl: str | None = None
 
-class Project_Update_Schema(BaseModel):
+
+class ProjectUpdateSchema(BaseModel):
     id: str
     name: str | None = None
     description: str | None = None
@@ -44,7 +48,8 @@ class Project_Update_Schema(BaseModel):
     status: str | None = None
     githubUrl: str | None = None
 
-class Technology_Schema(BaseModel):
+
+class TechnologySchema(BaseModel):
     id: str = Field(alias="_id")
     name: str
     imageUrl: str
@@ -53,18 +58,21 @@ class Technology_Schema(BaseModel):
     class Config:
         populate_by_name = True
 
-class Technology_Create_Schema(BaseModel):
+
+class TechnologyCreateSchema(BaseModel):
     name: str
     imageUrl: str
     category: str
 
-class Technology_Update_Schema(BaseModel):
+
+class TechnologyUpdateSchema(BaseModel):
     id: str
     name: str | None = None
     imageUrl: str | None = None
     category: str | None = None
 
-class Experience_Create_Schema(BaseModel):
+
+class ExperienceCreateSchema(BaseModel):
     position: str
     company: str
     start: str
@@ -72,7 +80,8 @@ class Experience_Create_Schema(BaseModel):
     projects: list[str] = []
     technologies: list[str] = []
 
-class Experience_Update_Schema(BaseModel):
+
+class ExperienceUpdateSchema(BaseModel):
     id: str
     position: str | None = None
     company: str | None = None
@@ -81,7 +90,8 @@ class Experience_Update_Schema(BaseModel):
     projects: list[str] = []
     technologies: list[str] = []
 
-class Experience_Schema(BaseModel):
+
+class ExperienceSchema(BaseModel):
     id: str = Field(alias="_id")
     position: str
     company: str

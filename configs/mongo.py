@@ -1,16 +1,12 @@
 from motor.motor_asyncio import AsyncIOMotorClient
-from functools import lru_cache
 
-from configs.config import Settings
+from utils.settings import get_settings
 
-@lru_cache
-def get_settings():
-    return Settings()
-
-client = AsyncIOMotorClient(get_settings().mongo_url)
+client = AsyncIOMotorClient(get_settings().mongo_url, maxPoolSize=10)
 db = client.get_database(get_settings().mongo_db)
 
-class mongo_client:
+
+class MongoClient:
     @staticmethod
     def get_collection(collection: str):
         return db.get_collection(collection)

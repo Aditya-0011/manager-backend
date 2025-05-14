@@ -23,27 +23,38 @@ from fastapi import HTTPException
 from bcrypt import hashpw, checkpw, gensalt
 
 from utils.auth import create_access_token
-from configs.mongo import mongo_client
-from schemas.auth import Login_Schema
+from configs.mongo import MongoClient
+from schemas.auth import LoginSchema
+
 
 class AuthController:
     def __init__(self):
-        self.mongo = mongo_client()
+        self.mongo = MongoClient()
 
-    async def login(self, data: Login_Schema) -> dict[str, str]:
+    async def login(self, data: LoginSchema) -> dict[str, str]:
         try:
             users_collection = self.mongo.get_collection("users")
             if await users_collection.count_documents({}) == 0:
-                await users_collection.insert_one({
-                    "email": data.email,
-                    "password": hashpw(data.password.encode(), gensalt(rounds=12)).decode()
-                })
-                return {"message": "User created successfully", "token": create_access_token(data.email)}
+                await users_collection.insert_one(
+                    {
+                        "email": data.email,
+                        "password": hashpw(
+                            data.password.encode(), gensalt(rounds=12)
+                        ).decode(),
+                    }
+                )
+                return {
+                    "message": "User created successfully",
+                    "token": create_access_token(data.email),
+                }
             if not (user := await users_collection.find_one({"email": data.email})):
                 raise HTTPException(status_code=404, detail="User not found")
             if not checkpw(data.password.encode(), user["password"].encode()):
                 raise HTTPException(status_code=401, detail="Invalid password")
-            return {"message": "Login successful", "token": create_access_token(data.email)}
+            return {
+                "message": "Login successful",
+                "token": create_access_token(data.email),
+            }
         except HTTPException as e:
             raise e
         except Exception as e:
