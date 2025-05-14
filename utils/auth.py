@@ -4,7 +4,7 @@ from datetime import datetime, timezone, timedelta
 from jose import jwt, JWTError
 from pydantic import ValidationError
 
-from settings import get_settings
+from utils.settings import get_settings
 from schemas.token import TokenPayload
 from configs.mongo import MongoClient
 
