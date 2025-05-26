@@ -95,7 +95,7 @@ async def update_experience(data: ExperienceUpdateSchema, _=Depends(auth_user)):
 
 
 @router.delete(
-    "/experiences/{experiences_id}", response_model=str, summary="Deletes an experience"
+    "/experience/{experiences_id}", response_model=str, summary="Deletes an experience"
 )
-async def delete_experience(technology_id: str, _=Depends(auth_user)):
-    return await controller.delete_experience(technology_id)
+async def delete_experience(experiences_id: str, _=Depends(auth_user)):
+    return await controller.delete_experience(experiences_id)
