@@ -361,6 +361,11 @@ class PortfolioController:
                             else experience["start"]
                         ),
                         "end": data.end if data.end is not None else experience["end"],
+                        "details": (
+                            data.details
+                            if data.details is not None
+                            else experience["details"]
+                        ),
                         "projects": (
                             data.projects
                             if data.projects is not None
