@@ -76,7 +76,7 @@ class ExperienceCreateSchema(BaseModel):
     position: str
     company: str
     start: str
-    end: str
+    end: str | None = None
     details: str
     projects: list[str] = []
     technologies: list[str] = []
@@ -98,7 +98,7 @@ class ExperienceSchema(BaseModel):
     position: str
     company: str
     start: str
-    end: str
+    end: str | None = None
     details: str
     projects: list[str] = []
     technologies: list[str] = []
