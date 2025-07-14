@@ -321,6 +321,8 @@ class PortfolioController:
     async def create_experience(self, data: ExperienceCreateSchema) -> str:
         try:
             experiences_collection = self.mongo.get_collection("experiences")
+            data.projects = [ObjectId(i) for i in data.projects]
+            data.technologies = [ObjectId(i) for i in data.technologies]
             await experiences_collection.insert_one(data.model_dump())
             return "Experience created successfully"
         except HTTPException as e:
