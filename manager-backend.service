@@ -1,9 +1,14 @@
-#!/bin/bash
+[Unit]
+Description=Manager Backend
+After=network.target
 
-source /root/manager-backend/venv/bin/activate
+[Service]
+User=root
+WorkingDirectory=/root/manager-backend
+ExecStart=/bin/bash -c 'source /root/manager-backend/venv/bin/activate && exec fastapi run --host 0.0.0.0 --port 6000'
+Restart=always
+Environment=PATH=/root/manager-backend/venv/bin:/usr/bin:/bin
+Environment=PYTHONUNBUFFERED=1
 
-pip install -r /root/manager-backend/requirements.txt
-
-deactivate
-
-sudo systemctl restart manager-backend.service
+[Install]
+WantedBy=multi-user.target
